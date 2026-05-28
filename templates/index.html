@@ -1,0 +1,1420 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Alert Inventory</title>
+<style>
+:root {
+    --bg: #f3f7f6;
+    --panel: rgba(255, 255, 255, 0.92);
+    --panel-strong: #ffffff;
+    --line: #d9e5e1;
+    --text: #17313a;
+    --muted: #607984;
+    --teal: #0f766e;
+    --teal-deep: #0b4f55;
+    --mint: #7cd3bf;
+    --sand: #d99c2b;
+    --rose: #d6455d;
+    --ok: #1f8f61;
+    --blue: #2f6fed;
+    --shadow: 0 20px 45px rgba(15, 35, 45, 0.08);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+    color: var(--text);
+    background:
+        radial-gradient(circle at top left, rgba(170, 231, 216, 0.7), transparent 32%),
+        radial-gradient(circle at right 12%, rgba(246, 223, 170, 0.6), transparent 28%),
+        linear-gradient(180deg, #f8fbfa, var(--bg));
+}
+
+.shell {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: 100vh;
+}
+
+.sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 26px 18px;
+    background:
+        linear-gradient(210deg, rgba(255, 255, 255, 0.08), transparent 30%),
+        linear-gradient(180deg, #09343e, #0e5c61 55%, #15927e);
+    color: #eefdf8;
+}
+
+.brand {
+    margin-bottom: 22px;
+}
+
+.brand h1 {
+    margin: 0;
+    font-size: 24px;
+    letter-spacing: 0.2px;
+}
+
+.brand p {
+    margin: 8px 0 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: rgba(238, 253, 248, 0.78);
+}
+
+.menu-label {
+    margin: 18px 0 10px;
+    font-size: 11px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: rgba(238, 253, 248, 0.72);
+}
+
+.sidebar a {
+    display: block;
+    padding: 11px 12px;
+    margin: 7px 0;
+    border-radius: 12px;
+    color: #eefdf8;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: 0.18s ease;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    transform: translateX(3px);
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+.main {
+    padding: 28px;
+}
+
+.hero,
+.panel,
+.metric,
+.table-card {
+    background: var(--panel);
+    border: 1px solid rgba(217, 229, 225, 0.95);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+}
+
+.hero {
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 1.35fr 0.95fr;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.hero h2 {
+    margin: 0;
+    font-size: 32px;
+    line-height: 1.1;
+}
+
+.hero p {
+    margin: 10px 0 0;
+    color: var(--muted);
+    line-height: 1.55;
+}
+
+.hero-badges {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+}
+
+.hero-badge {
+    background: rgba(15, 118, 110, 0.1);
+    color: var(--teal);
+    border: 1px solid rgba(15, 118, 110, 0.18);
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.spotlight {
+    padding: 18px;
+    border-radius: 18px;
+    background: linear-gradient(160deg, #0f766e, #0b4f55);
+    color: #f2fffd;
+}
+
+.spotlight h3 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: rgba(242, 255, 253, 0.76);
+}
+
+.spotlight strong {
+    display: block;
+    font-size: 38px;
+    margin-bottom: 6px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.metric {
+    padding: 18px;
+}
+
+.metric-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    margin: 0 0 8px;
+}
+
+.metric-value {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.metric-note {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.alerts {
+    margin-bottom: 16px;
+}
+
+.alert {
+    padding: 12px 14px;
+    border-radius: 14px;
+    margin-bottom: 10px;
+    border: 1px solid;
+}
+
+.alert-success {
+    background: #ebfbf2;
+    border-color: #bcead0;
+    color: #146a42;
+}
+
+.alert-error {
+    background: #fff1f2;
+    border-color: #feced7;
+    color: #9e2441;
+}
+
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.grid-3 {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.panel,
+.table-card {
+    padding: 18px;
+}
+
+.panel h3,
+.table-card h3 {
+    margin: 0 0 12px;
+    font-size: 18px;
+}
+
+.list {
+    display: grid;
+    gap: 10px;
+}
+
+.list-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(248, 252, 251, 0.95);
+    border: 1px solid var(--line);
+}
+
+.list-title {
+    font-weight: 600;
+}
+
+.list-subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+.tag {
+    white-space: nowrap;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.tag-alert {
+    background: #fff2d7;
+    color: #9a6100;
+}
+
+.tag-danger {
+    background: #ffe3e8;
+    color: #ab2649;
+}
+
+.tag-ok {
+    background: #e6f7ef;
+    color: #146a42;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.toolbar-row {
+    margin-bottom: 18px;
+}
+
+input,
+select,
+button {
+    font: inherit;
+    border-radius: 12px;
+    min-height: 42px;
+}
+
+input,
+select {
+    border: 1px solid var(--line);
+    background: #fff;
+    padding: 10px 12px;
+    color: var(--text);
+}
+
+button,
+.button-link {
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 14px;
+    background: linear-gradient(135deg, var(--teal), var(--teal-deep));
+    color: #fff;
+    font-weight: 600;
+}
+
+.button-link.soft,
+button.soft {
+    background: #e6f5f3;
+    color: var(--teal);
+    border: 1px solid #b9e0da;
+}
+
+.button-link.danger,
+button.danger {
+    background: linear-gradient(135deg, #d6455d, #a92f46);
+}
+
+.forms-layout {
+    display: grid;
+    grid-template-columns: 0.95fr 1.05fr;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+}
+
+.field-label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+.form-actions {
+    margin-top: 14px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.table-scroll {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 12px 10px;
+    text-align: left;
+    border-bottom: 1px solid #e8efec;
+    vertical-align: top;
+    font-size: 14px;
+}
+
+th {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--muted);
+}
+
+tr:hover {
+    background: rgba(248, 252, 251, 0.85);
+}
+
+.badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.ok {
+    background: #e6f7ef;
+    color: #146a42;
+}
+
+.low {
+    background: #fff2d7;
+    color: #9a6100;
+}
+
+.critical {
+    background: #ffe3e8;
+    color: #ab2649;
+}
+
+.row-actions {
+    min-width: 280px;
+}
+
+.row-actions details {
+    margin-bottom: 10px;
+}
+
+.row-actions summary {
+    cursor: pointer;
+    color: var(--teal);
+    font-weight: 700;
+}
+
+.empty-state {
+    padding: 20px;
+    border-radius: 18px;
+    border: 1px dashed #bdd4ce;
+    background: rgba(255, 255, 255, 0.82);
+    color: var(--muted);
+}
+
+.subtle {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.spotlight-grid {
+    display: grid;
+    gap: 12px;
+}
+
+.spotlight-sub {
+    background: linear-gradient(145deg, #fff8e4, #fff2cb);
+    color: #744600;
+}
+
+.spotlight-sub h3 {
+    color: rgba(116, 70, 0, 0.72);
+}
+
+.chart {
+    min-height: 270px;
+}
+
+.chart-note {
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.compare-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    height: 220px;
+    padding-top: 10px;
+}
+
+.bar-group {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.bar-stack {
+    width: 100%;
+    max-width: 64px;
+    height: 170px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 7px;
+}
+
+.bar {
+    width: 28px;
+    border-radius: 12px 12px 6px 6px;
+    background: linear-gradient(180deg, var(--mint), var(--teal));
+    box-shadow: inset 0 -8px 18px rgba(0, 0, 0, 0.08);
+}
+
+.bar.secondary {
+    background: linear-gradient(180deg, #9bc2ff, var(--blue));
+}
+
+.bar-label {
+    font-size: 12px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.bar-value {
+    font-size: 11px;
+    color: var(--text);
+    font-weight: 700;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.legend-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    display: inline-block;
+}
+
+.chart-grid {
+    display: grid;
+    gap: 10px;
+}
+
+.progress-row {
+    display: grid;
+    grid-template-columns: 120px 1fr auto;
+    gap: 10px;
+    align-items: center;
+}
+
+.progress-track {
+    height: 10px;
+    background: #edf4f2;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--mint), var(--teal));
+}
+
+.tag-info {
+    background: #e8f0ff;
+    color: #1f4fb8;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.panel-header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.decision-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.decision-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+}
+
+.result-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.result-card {
+    padding: 14px;
+    border-radius: 16px;
+    background: rgba(248, 252, 251, 0.95);
+    border: 1px solid var(--line);
+}
+
+.result-card strong {
+    display: block;
+    font-size: 22px;
+    margin-top: 6px;
+}
+
+.result-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    color: var(--muted);
+    letter-spacing: 0.7px;
+}
+
+.risk-high {
+    color: #ab2649;
+}
+
+.risk-medium {
+    color: #9a6100;
+}
+
+.risk-low {
+    color: #146a42;
+}
+
+@media (max-width: 1200px) {
+    .hero,
+    .forms-layout,
+    .grid-2,
+    .grid-3,
+    .decision-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 920px) {
+    .shell {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        position: static;
+        height: auto;
+    }
+
+    .main {
+        padding: 16px;
+    }
+
+    .hero h2 {
+        font-size: 26px;
+    }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <h1>Smart Inventory</h1>
+            <p>Inventory control, alerts, movement tracking, and decisions in one workspace.</p>
+        </div>
+
+        <div class="menu-label">Overview</div>
+        <a href="/" class="{% if page == 'dashboard' %}active{% endif %}">Dashboard</a>
+        <a href="{{ url_for('analysis') }}" class="{% if page == 'analysis' %}active{% endif %}">Analysis</a>
+
+        <div class="menu-label">Operations</div>
+        {% for key, cfg in entities.items() %}
+        <a href="{{ url_for('manage_entity', entity=key) }}" class="{% if page == key %}active{% endif %}">{{ cfg.title }}</a>
+        {% endfor %}
+    </aside>
+
+    <main class="main">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="alerts">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        {% if page == "dashboard" %}
+        <section class="hero">
+            <div>
+                <h2>Advanced inventory control with demand, alerts, movement, and action-ready signals.</h2>
+                <p>This dashboard behaves more like a smart control center now: it surfaces demand leaders, movement graphs, warehouse load, category mix, reorder advice, supplier speed, alert feed, expiries, and recent transactions from live data.</p>
+                <div class="hero-badges">
+                    <span class="hero-badge">Demand signals</span>
+                    <span class="hero-badge">Visual analytics</span>
+                    <span class="hero-badge">Reorder intelligence</span>
+                    <span class="hero-badge">Supplier speed</span>
+                </div>
+            </div>
+            <div class="spotlight-grid">
+                <div class="spotlight">
+                    <h3>Critical Inventory</h3>
+                    <strong>{{ critical }}</strong>
+                    <div>items currently sit at or below critical threshold</div>
+                </div>
+                <div class="spotlight spotlight-sub">
+                    <h3>Inventory Value</h3>
+                    <strong>{{ '%.2f'|format(inventory_value or 0) }}</strong>
+                    <div>estimated value of on-hand stock</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cards">
+            <div class="metric">
+                <p class="metric-label">Products</p>
+                <p class="metric-value">{{ products }}</p>
+                <div class="metric-note">Catalog items across categories</div>
+            </div>
+            <div class="metric">
+                <p class="metric-label">Total Units</p>
+                <p class="metric-value">{{ stock }}</p>
+                <div class="metric-note">Current stock on hand</div>
+            </div>
+            <div class="metric">
+                <p class="metric-label">Active Alerts</p>
+                <p class="metric-value">{{ active_alerts }}</p>
+                <div class="metric-note">Alert records tracked in system</div>
+            </div>
+            <div class="metric">
+                <p class="metric-label">Transactions</p>
+                <p class="metric-value">{{ transactions }}</p>
+                <div class="metric-note">Recorded stock movement</div>
+            </div>
+            <div class="metric">
+                <p class="metric-label">Healthy Stock</p>
+                <p class="metric-value">{{ healthy_items }}</p>
+                <div class="metric-note">Items above reorder threshold</div>
+            </div>
+            <div class="metric">
+                <p class="metric-label">Avg Supplier Days</p>
+                <p class="metric-value">{{ '%.1f'|format(supplier_avg_days or 0) }}</p>
+                <div class="metric-note">Average lead time across suppliers</div>
+            </div>
+        </section>
+
+        <section class="decision-grid">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Decision Lab</h3>
+                        <p>Enter planning inputs and let the system calculate the right replenishment guidance.</p>
+                    </div>
+                </div>
+                <form method="post" action="{{ url_for('dashboard') }}">
+                    <div class="decision-form-grid">
+                        <div>
+                            <label class="field-label">Product Name</label>
+                            <input type="text" name="product_name" value="{{ decision_lab.inputs.product_name }}">
+                        </div>
+                        <div>
+                            <label class="field-label">Daily Demand</label>
+                            <input type="number" step="0.01" min="0" name="daily_demand" value="{{ decision_lab.inputs.daily_demand }}" required>
+                        </div>
+                        <div>
+                            <label class="field-label">Lead Time Days</label>
+                            <input type="number" step="0.01" min="0" name="lead_time_days" value="{{ decision_lab.inputs.lead_time_days }}" required>
+                        </div>
+                        <div>
+                            <label class="field-label">Safety Buffer Days</label>
+                            <input type="number" step="0.01" min="0" name="safety_days" value="{{ decision_lab.inputs.safety_days }}" required>
+                        </div>
+                        <div>
+                            <label class="field-label">Current Stock</label>
+                            <input type="number" step="0.01" min="0" name="current_stock" value="{{ decision_lab.inputs.current_stock }}" required>
+                        </div>
+                        <div>
+                            <label class="field-label">Unit Cost</label>
+                            <input type="number" step="0.01" min="0" name="unit_cost" value="{{ decision_lab.inputs.unit_cost }}" required>
+                        </div>
+                        <div>
+                            <label class="field-label">Ordering Cost</label>
+                            <input type="number" step="0.01" min="0" name="ordering_cost" value="{{ decision_lab.inputs.ordering_cost }}" required>
+                        </div>
+                        <div>
+                            <label class="field-label">Holding Rate %</label>
+                            <input type="number" step="0.01" min="0.01" name="holding_rate" value="{{ decision_lab.inputs.holding_rate }}" required>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit">Calculate Recommendation</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Recommendation Output</h3>
+                        <p>Professional replenishment values computed from your input.</p>
+                    </div>
+                </div>
+                {% if decision_lab.result %}
+                <div class="result-grid">
+                    <div class="result-card">
+                        <div class="result-label">Product</div>
+                        <strong>{{ decision_lab.result.product_name }}</strong>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Risk Level</div>
+                        <strong class="risk-{{ decision_lab.result.risk_level|lower }}">{{ decision_lab.result.risk_level }}</strong>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Safety Stock</div>
+                        <strong>{{ decision_lab.result.safety_stock }}</strong>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Reorder Point</div>
+                        <strong>{{ decision_lab.result.reorder_point }}</strong>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Recommended Order</div>
+                        <strong>{{ decision_lab.result.recommended_order }}</strong>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">EOQ</div>
+                        <strong>{{ decision_lab.result.eoq }}</strong>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Days of Cover</div>
+                        <strong>{{ decision_lab.result.days_of_cover }}</strong>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Projected Stockout</div>
+                        <strong>{{ decision_lab.result.projected_stockout_date }}</strong>
+                    </div>
+                </div>
+                <div class="list" style="margin-top: 12px;">
+                    <div class="list-item">
+                        <div>
+                            <div class="list-title">Recommended Action</div>
+                            <div class="list-subtitle">{{ decision_lab.result.action_note }}</div>
+                        </div>
+                        <span class="tag tag-info">{{ decision_lab.result.annual_demand }} yearly units</span>
+                    </div>
+                </div>
+                {% else %}
+                <div class="empty-state">Fill the Decision Lab form to generate reorder point, EOQ, safety stock, risk level, and stock coverage guidance.</div>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="grid-2">
+            <div class="panel chart">
+                <div class="panel-header">
+                    <div>
+                        <h3>Inventory Movement Trend</h3>
+                        <p>Inbound vs outbound quantities across recent months</p>
+                    </div>
+                </div>
+                <div id="movement-chart" class="compare-chart"></div>
+                <div class="legend">
+                    <span class="legend-item"><span class="legend-swatch" style="background: linear-gradient(180deg, var(--mint), var(--teal));"></span>Inbound</span>
+                    <span class="legend-item"><span class="legend-swatch" style="background: linear-gradient(180deg, #9bc2ff, var(--blue));"></span>Outbound</span>
+                </div>
+            </div>
+
+            <div class="panel chart">
+                <div class="panel-header">
+                    <div>
+                        <h3>Warehouse Load Distribution</h3>
+                        <p>Current unit load by warehouse</p>
+                    </div>
+                </div>
+                <div id="warehouse-chart" class="chart-grid"></div>
+            </div>
+        </section>
+
+        <section class="grid-3">
+            <div class="panel">
+                <h3>Demand Leaders</h3>
+                {% if demand_leaders %}
+                <div class="list">
+                    {% for item in demand_leaders %}
+                    <div class="list-item">
+                        <div>
+                            <div class="list-title">{{ item.product_name or 'Unknown Product' }}</div>
+                            <div class="list-subtitle">{{ item.touchpoints }} transaction touches</div>
+                        </div>
+                        <span class="tag tag-info">{{ item.demand_units or 0 }} out</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">No demand movement data available.</div>
+                {% endif %}
+            </div>
+
+            <div class="panel">
+                <h3>Reorder Suggestions</h3>
+                {% if reorder_suggestions %}
+                <div class="list">
+                    {% for item in reorder_suggestions %}
+                    <div class="list-item">
+                        <div>
+                            <div class="list-title">{{ item.product_name or 'Unknown Product' }}</div>
+                            <div class="list-subtitle">Current {{ item.quantity }} | Reorder {{ item.reorder_level }}</div>
+                        </div>
+                        <span class="tag tag-danger">+{{ item.recommended }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">No reorder suggestions right now.</div>
+                {% endif %}
+            </div>
+
+            <div class="panel chart">
+                <h3>Category Mix</h3>
+                <p class="chart-note">Current product spread by category</p>
+                <div id="category-chart" class="chart-grid"></div>
+            </div>
+        </section>
+
+        <section class="grid-2">
+            <div class="panel">
+                <h3>Low Stock Watchlist</h3>
+                {% if low_stock_items %}
+                <div class="list">
+                    {% for item in low_stock_items %}
+                    <div class="list-item">
+                        <div>
+                            <div class="list-title">{{ item.product_name or 'Unknown Product' }}</div>
+                            <div class="list-subtitle">{{ item.warehouse_name or 'Unknown Warehouse' }} | Stock #{{ item.stock_id }}</div>
+                        </div>
+                        <span class="tag {% if item.quantity <= item.critical_level %}tag-danger{% else %}tag-alert{% endif %}">
+                            {{ item.quantity }} left
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">No low-stock items right now.</div>
+                {% endif %}
+            </div>
+
+            <div class="panel">
+                <h3>Expiring Soon</h3>
+                {% if expiring_items %}
+                <div class="list">
+                    {% for item in expiring_items %}
+                    <div class="list-item">
+                        <div>
+                            <div class="list-title">{{ item.product_name or 'Unknown Product' }}</div>
+                            <div class="list-subtitle">Stock #{{ item.stock_id }}</div>
+                        </div>
+                        <span class="tag tag-alert">{{ item.expiry_date }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">No upcoming expiries inside the next 45 days.</div>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="grid-2">
+            <div class="panel">
+                <h3>Supplier Speed Board</h3>
+                {% if supplier_speed %}
+                <div class="list">
+                    {% for item in supplier_speed %}
+                    <div class="list-item">
+                        <div>
+                            <div class="list-title">{{ item.supplier_name }}</div>
+                            <div class="list-subtitle">Faster suppliers reduce stockout risk</div>
+                        </div>
+                        <span class="tag tag-ok">{{ item.delivery_days }} days</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">No supplier lead-time data available.</div>
+                {% endif %}
+            </div>
+
+            <div class="panel">
+                <h3>Alert Feed</h3>
+                {% if alert_feed %}
+                <div class="list">
+                    {% for item in alert_feed %}
+                    <div class="list-item">
+                        <div>
+                            <div class="list-title">{{ item.product_name or 'Unknown Product' }}</div>
+                            <div class="list-subtitle">{{ item.alert_date }}</div>
+                        </div>
+                        <span class="tag {% if item.alert_type == 'CRITICAL' %}tag-danger{% else %}tag-alert{% endif %}">{{ item.alert_type }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">No alert feed available.</div>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="table-card">
+            <div class="panel-header">
+                <div>
+                    <h3>Recent Transactions</h3>
+                    <p>Live operational feed for inventory movement</p>
+                </div>
+            </div>
+            {% if recent_transactions %}
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Product</th>
+                            <th>Type</th>
+                            <th>Qty</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in recent_transactions %}
+                        <tr>
+                            <td>{{ row.transaction_id }}</td>
+                            <td>{{ row.product_name or 'Unknown Product' }}</td>
+                            <td>{{ row.transaction_type }}</td>
+                            <td>{{ row.quantity }}</td>
+                            <td>{{ row.transaction_date }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">No recent transactions available.</div>
+            {% endif %}
+        </section>
+        {% endif %}
+
+        {% if page not in ["dashboard", "analysis"] %}
+        <section class="hero">
+            <div>
+                <h2>{{ entity_config.title }}</h2>
+                <p>Manage records directly against your MySQL database with search, filtered views, inserts, edits, and deletes.</p>
+                <div class="hero-badges">
+                    <span class="hero-badge">CRUD enabled</span>
+                    <span class="hero-badge">Schema-aware fields</span>
+                    <span class="hero-badge">Lookup dropdowns</span>
+                </div>
+            </div>
+            <div class="spotlight">
+                <h3>Records Loaded</h3>
+                <strong>{{ data|length }}</strong>
+                <div>matching the current search or filter state</div>
+            </div>
+        </section>
+
+        <section class="panel toolbar-row">
+            <form class="toolbar" method="get" action="{{ url_for('manage_entity', entity=entity) }}">
+                <input type="text" name="search" placeholder="Global search" value="{{ request.args.get('search', '') }}">
+                <select name="column">
+                    <option value="">Filter column</option>
+                    {% for col in columns %}
+                    {% if col != 'status' %}
+                    <option value="{{ col }}" {% if request.args.get('column') == col %}selected{% endif %}>{{ col }}</option>
+                    {% endif %}
+                    {% endfor %}
+                </select>
+                <input type="text" name="value" placeholder="Filter value" value="{{ request.args.get('value', '') }}">
+                <button type="submit">Search</button>
+                <a class="button-link soft" href="{{ url_for('manage_entity', entity=entity) }}">Reset</a>
+            </form>
+        </section>
+
+        <section class="forms-layout">
+            <div class="panel">
+                <h3>Add New Record</h3>
+                <div class="subtle">Fields now match your actual schema, including manual primary keys where your tables require them.</div>
+                <form method="post" action="{{ url_for('manage_create', entity=entity) }}">
+                    <div class="form-grid" style="margin-top: 14px;">
+                        {% for field in entity_config.fields %}
+                        <div>
+                            <label class="field-label">{{ field.label }}</label>
+                            {% if field.type in ['select', 'ref'] %}
+                            <select name="{{ field.name }}" {% if field.required %}required{% endif %}>
+                                <option value="">Select {{ field.label }}</option>
+                                {% for option in field.options %}
+                                <option value="{{ option.value }}">{{ option.label if option.label is defined else option }}</option>
+                                {% endfor %}
+                            </select>
+                            {% elif field.type == 'date' %}
+                            <input type="date" name="{{ field.name }}" {% if field.required %}required{% endif %}>
+                            {% elif field.type in ['int', 'decimal'] %}
+                            <input type="number" step="{{ '0.01' if field.type == 'decimal' else '1' }}" name="{{ field.name }}" placeholder="{{ field.label }}" {% if field.required %}required{% endif %}>
+                            {% else %}
+                            <input type="text" name="{{ field.name }}" placeholder="{{ field.label }}" {% if field.required %}required{% endif %}>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit">Insert Record</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="panel">
+                <h3>Management Notes</h3>
+                <div class="list">
+                    <div class="list-item">
+                        <div>
+                            <div class="list-title">Live DB writes</div>
+                            <div class="list-subtitle">Create, update, and delete actions commit directly to MySQL.</div>
+                        </div>
+                        <span class="tag tag-ok">Active</span>
+                    </div>
+                    <div class="list-item">
+                        <div>
+                            <div class="list-title">Safer relationship entry</div>
+                            <div class="list-subtitle">Foreign-key style fields now use lookup lists instead of raw typing where possible.</div>
+                        </div>
+                        <span class="tag tag-ok">Improved</span>
+                    </div>
+                    <div class="list-item">
+                        <div>
+                            <div class="list-title">Search behavior</div>
+                            <div class="list-subtitle">Use global search for broad lookup, or column plus value for focused filtering.</div>
+                        </div>
+                        <span class="tag tag-alert">Filter</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="table-card">
+            <h3>Current Records</h3>
+            {% if data %}
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            {% for col in columns %}
+                            <th>{{ col }}</th>
+                            {% endfor %}
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in data %}
+                        <tr>
+                            {% for col in columns %}
+                            <td>
+                                {% if col == 'status' %}
+                                <span class="badge {% if row[col] == 'CRITICAL' %}critical{% elif row[col] == 'LOW' %}low{% else %}ok{% endif %}">{{ row[col] }}</span>
+                                {% else %}
+                                {{ row[col] if row[col] is not none else '-' }}
+                                {% endif %}
+                            </td>
+                            {% endfor %}
+                            <td class="row-actions">
+                                <details>
+                                    <summary>Edit record</summary>
+                                    <form method="post" action="{{ url_for('manage_update', entity=entity, record_id=row[entity_config.pk]) }}">
+                                        <div class="form-grid" style="margin-top: 12px;">
+                                            {% for field in entity_config.fields %}
+                                            <div>
+                                                <label class="field-label">{{ field.label }}</label>
+                                                {% if field.type in ['select', 'ref'] %}
+                                                <select name="{{ field.name }}" {% if field.required %}required{% endif %}>
+                                                    <option value="">Select {{ field.label }}</option>
+                                                    {% for option in field.options %}
+                                                    <option value="{{ option.value }}" {% if row[field.name]|string == option.value|string %}selected{% endif %}>
+                                                        {{ option.label if option.label is defined else option }}
+                                                    </option>
+                                                    {% endfor %}
+                                                </select>
+                                                {% elif field.type == 'date' %}
+                                                <input type="date" name="{{ field.name }}" value="{{ (row[field.name]|string)[:10] if row[field.name] else '' }}" {% if field.required %}required{% endif %}>
+                                                {% elif field.type in ['int', 'decimal'] %}
+                                                <input type="number" step="{{ '0.01' if field.type == 'decimal' else '1' }}" name="{{ field.name }}" value="{{ row[field.name] if row[field.name] is not none else '' }}" {% if field.required %}required{% endif %}>
+                                                {% else %}
+                                                <input type="text" name="{{ field.name }}" value="{{ row[field.name] if row[field.name] is not none else '' }}" {% if field.required %}required{% endif %}>
+                                                {% endif %}
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                        <div class="form-actions">
+                                            <button type="submit">Save Changes</button>
+                                        </div>
+                                    </form>
+                                </details>
+
+                                <form method="post" action="{{ url_for('manage_delete', entity=entity, record_id=row[entity_config.pk]) }}" onsubmit="return confirm('Delete this record permanently?');">
+                                    <button type="submit" class="danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">No records found for this filter.</div>
+            {% endif %}
+        </section>
+        {% endif %}
+
+        {% if page == "analysis" %}
+        <section class="hero">
+            <div>
+                <h2>Inventory intelligence view</h2>
+                <p>This section summarizes pricing spread, stock range, strongest-moving products, order-status distribution, and category mix directly from your database.</p>
+                <div class="hero-badges">
+                    <span class="hero-badge">Trend snapshot</span>
+                    <span class="hero-badge">Top products</span>
+                    <span class="hero-badge">Category mix</span>
+                </div>
+            </div>
+            <div class="spotlight-grid">
+                <div class="spotlight">
+                    <h3>Critical Alerts</h3>
+                    <strong>{{ critical.count }}</strong>
+                    <div>alerts currently marked critical</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cards">
+            <div class="metric">
+                <p class="metric-label">Price Range</p>
+                <p class="metric-value">{{ '%.2f'|format(price.avg or 0) }}</p>
+                <div class="metric-note">Avg price | Min {{ price.min }} | Max {{ price.max }}</div>
+            </div>
+            <div class="metric">
+                <p class="metric-label">Stock Range</p>
+                <p class="metric-value">{{ '%.2f'|format(stock.avg or 0) }}</p>
+                <div class="metric-note">Avg stock | Min {{ stock.min }} | Max {{ stock.max }}</div>
+            </div>
+            <div class="metric">
+                <p class="metric-label">Low Alerts</p>
+                <p class="metric-value">{{ low_stock.count }}</p>
+                <div class="metric-note">Records in low alert state</div>
+            </div>
+            <div class="metric">
+                <p class="metric-label">Critical Alerts</p>
+                <p class="metric-value">{{ critical.count }}</p>
+                <div class="metric-note">Records in critical alert state</div>
+            </div>
+        </section>
+
+        <section class="grid-2">
+            <div class="table-card">
+                <h3>Top Products</h3>
+                <div id="analysis-top-products" class="chart-grid" style="margin-bottom: 16px;"></div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Total Moved</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in top_products %}
+                            <tr>
+                                <td>{{ row.product_name }}</td>
+                                <td>{{ row.total }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="table-card">
+                <h3>Order Status Mix</h3>
+                <div id="analysis-order-status" class="chart-grid" style="margin-bottom: 16px;"></div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Status</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in order_status %}
+                            <tr>
+                                <td>{{ row.status }}</td>
+                                <td>{{ row.total }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="table-card">
+            <h3>Category Distribution</h3>
+            <div id="analysis-category-mix" class="chart-grid" style="margin-bottom: 16px;"></div>
+            {% if categories %}
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Total Products</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in categories %}
+                        <tr>
+                            <td>{{ row.category_name or 'Unassigned' }}</td>
+                            <td>{{ row.total }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">No category distribution data available.</div>
+            {% endif %}
+        </section>
+        {% endif %}
+    </main>
+</div>
+<script>
+const dashboardMovementTrend = {{ movement_trend|default([], true)|tojson }};
+const dashboardWarehouseLoad = {{ warehouse_load|default([], true)|tojson }};
+const dashboardCategoryMix = {{ category_mix|default([], true)|tojson }};
+const analysisTopProducts = {{ top_products|default([], true)|tojson }};
+const analysisOrderStatus = {{ order_status|default([], true)|tojson }};
+const analysisCategoryMix = {{ categories|default([], true)|tojson }};
+
+function renderCompareChart(targetId, items, leftKey, rightKey) {
+    const root = document.getElementById(targetId);
+    if (!root || !items.length) {
+        return;
+    }
+
+    const peak = Math.max(...items.map((item) => Math.max(Number(item[leftKey] || 0), Number(item[rightKey] || 0))), 1);
+    root.innerHTML = items.map((item) => {
+        const leftHeight = Math.max(8, (Number(item[leftKey] || 0) / peak) * 160);
+        const rightHeight = Math.max(8, (Number(item[rightKey] || 0) / peak) * 160);
+        return `
+            <div class="bar-group">
+                <div class="bar-stack">
+                    <div class="bar" style="height:${leftHeight}px" title="${leftKey}: ${item[leftKey] || 0}"></div>
+                    <div class="bar secondary" style="height:${rightHeight}px" title="${rightKey}: ${item[rightKey] || 0}"></div>
+                </div>
+                <div class="bar-label">${item.label}</div>
+            </div>
+        `;
+    }).join("");
+}
+
+function renderProgressChart(targetId, items, labelKey, valueKey) {
+    const root = document.getElementById(targetId);
+    if (!root || !items.length) {
+        return;
+    }
+
+    const peak = Math.max(...items.map((item) => Number(item[valueKey] || 0)), 1);
+    root.innerHTML = items.map((item) => {
+        const value = Number(item[valueKey] || 0);
+        const width = Math.max(4, (value / peak) * 100);
+        return `
+            <div class="progress-row">
+                <div class="bar-label">${item[labelKey]}</div>
+                <div class="progress-track"><div class="progress-fill" style="width:${width}%"></div></div>
+                <div class="bar-value">${value}</div>
+            </div>
+        `;
+    }).join("");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    renderCompareChart("movement-chart", dashboardMovementTrend, "inbound", "outbound");
+    renderProgressChart("warehouse-chart", dashboardWarehouseLoad, "label", "total");
+    renderProgressChart("category-chart", dashboardCategoryMix, "label", "total");
+    renderProgressChart("analysis-top-products", analysisTopProducts, "product_name", "total");
+    renderProgressChart("analysis-order-status", analysisOrderStatus, "status", "total");
+    renderProgressChart(
+        "analysis-category-mix",
+        analysisCategoryMix.map((item) => ({ label: item.category_name || "Unassigned", total: item.total })),
+        "label",
+        "total"
+    );
+});
+</script>
+</body>
+</html>
