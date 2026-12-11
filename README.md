@@ -27,7 +27,7 @@ A full-stack inventory management web application built with Python, Flask, MySQ
 ## Project Structure
 
 ```text
-inventory-app/
+smart-alert-inventory/
 ├── app.py
 ├── templates/
 │   └── index.html
@@ -54,7 +54,7 @@ python -m venv .venv
 3. Install dependencies:
 
 ```bash
-pip install flask mysql-connector-python
+pip install -r requirements.txt
 ```
 
 4. Configure environment variables:
